@@ -13,7 +13,7 @@ describe('orders', () => {
       .post('/api/auth/register').send({ email: 'o@o.com', password: 'p4ssw0rd!' })
     token = reg.body.accessToken
     const p = await prisma.product.create({
-      data: { code: 'OM', name: 'OM', nameEn: 'OM', description: 'd', priceCents: 3900, durationDays: 30, level: 'pro', sortOrder: 1 },
+      data: { code: 'M', name: 'OM', nameEn: 'OM', description: 'd', priceCents: 3900, durationDays: 30, level: 'pro', sortOrder: 1 },
     })
     productId = p.id
   })
