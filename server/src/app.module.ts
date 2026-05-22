@@ -5,10 +5,11 @@ import { RedisModule } from './common/redis.module'
 import { MailerModule } from './mailer/mailer.module'
 import { AuthModule } from './auth/auth.module'
 import { UserModule } from './user/user.module'
+import { ProductModule } from './product/product.module'
 import { AppController } from './app.controller'
 
 @Module({
-  imports: [ConfigModule.forRoot({ isGlobal: true }), PrismaModule, RedisModule, MailerModule, AuthModule, UserModule],
+  imports: [ConfigModule.forRoot({ isGlobal: true }), PrismaModule, RedisModule, MailerModule, AuthModule, UserModule, ProductModule],
   controllers: [AppController],
 })
 export class AppModule {}
