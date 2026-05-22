@@ -1,16 +1,30 @@
+# Dependencies
 node_modules
+.pnpm-store
+
+# Build output
 dist
 build
+*.tsbuildinfo
+coverage
+
+# Deploy artifacts
+prod/
+dev/
+
+# Env files (keep *.example templates)
 .env
 .env.*
 !.env.example
 !.env.dev.example
 !.env.prod.example
-*.log
-.DS_Store
+
+# Local tooling
+.claude/settings.local.json
+
+# Database
 prisma/migrations/dev.db*
-prod/
-dev/
-.pnpm-store
-coverage
-*.tsbuildinfo
+
+# OS / logs
+.DS_Store
+*.log
