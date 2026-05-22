@@ -7,6 +7,7 @@ import { Register } from './routes/Register'
 import { Pricing } from './routes/Pricing'
 import { Checkout } from './routes/Checkout'
 import { CheckoutResult } from './routes/CheckoutResult'
+import { Dashboard } from './routes/Dashboard'
 import { ProtectedRoute } from './components/ProtectedRoute'
 
 export function App() {
@@ -32,6 +33,14 @@ export function App() {
           element={
             <ProtectedRoute>
               <CheckoutResult />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dashboard"
+          element={
+            <ProtectedRoute>
+              <Dashboard />
             </ProtectedRoute>
           }
         />
