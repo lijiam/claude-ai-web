@@ -75,3 +75,27 @@ describe('auth — email code', () => {
     expect(res.status).toBe(401)
   })
 })
+
+describe('user — /me', () => {
+  let app: INestApplication
+  beforeAll(async () => { ({ app } = await bootTestApp()) })
+  afterAll(async () => app.close())
+
+  it('rejects no token', async () => {
+    const res = await request(app.getHttpServer()).get('/api/me')
+    expect(res.status).toBe(401)
+  })
+
+  it('returns current user', async () => {
+    const reg = await request(app.getHttpServer())
+      .post('/api/auth/register')
+      .send({ email: 'm@m.com', password: 'p4ssw0rd!' })
+    const token = reg.body.accessToken
+    const res = await request(app.getHttpServer())
+      .get('/api/me')
+      .set('Authorization', `Bearer ${token}`)
+    expect(res.status).toBe(200)
+    expect(res.body.email).toBe('m@m.com')
+    expect(res.body.membershipUntil).toBeNull()
+  })
+})
