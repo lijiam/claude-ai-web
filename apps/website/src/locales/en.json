@@ -1,0 +1,12 @@
+{
+  "nav": { "home": "Home", "pricing": "Pricing", "login": "Login", "register": "Sign up", "dashboard": "Dashboard" },
+  "landing": { "hero": "Your Claude, instant access", "cta": "See Pricing" },
+  "auth": {
+    "email": "Email", "password": "Password", "code": "Code",
+    "loginBtn": "Login", "registerBtn": "Sign up", "sendCode": "Send code",
+    "loginByPwd": "Password login", "loginByCode": "Code login"
+  },
+  "pricing": { "title": "Pricing", "buyNow": "Buy now", "duration": "Days", "level": "Level" },
+  "checkout": { "title": "Checkout", "channel": "Payment", "channelCardkey": "Card Key", "cardKeyCode": "Redeem code", "submit": "Submit", "paid": "Paid" },
+  "dashboard": { "title": "Dashboard", "membership": "Membership", "validUntil": "Valid until", "noMembership": "No membership" }
+}

@@ -11,3 +11,4 @@ prod/
 dev/
 .pnpm-store
 coverage
+*.tsbuildinfo

@@ -1,0 +1,12 @@
+{
+  "nav": { "home": "首页", "pricing": "套餐", "login": "登录", "register": "注册", "dashboard": "用户中心" },
+  "landing": { "hero": "用我们的 Claude，秒级开通", "cta": "查看套餐" },
+  "auth": {
+    "email": "邮箱", "password": "密码", "code": "验证码",
+    "loginBtn": "登录", "registerBtn": "注册", "sendCode": "发送验证码",
+    "loginByPwd": "密码登录", "loginByCode": "验证码登录"
+  },
+  "pricing": { "title": "套餐", "buyNow": "立即购买", "duration": "天数", "level": "等级" },
+  "checkout": { "title": "结算", "channel": "支付方式", "channelCardkey": "卡密", "cardKeyCode": "卡密兑换码", "submit": "提交", "paid": "支付成功" },
+  "dashboard": { "title": "用户中心", "membership": "会员状态", "validUntil": "到期日", "noMembership": "暂无会员" }
+}
