@@ -1,31 +1,47 @@
-import { Link } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, NavLink } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Button } from 'antd'
 import { useAuth } from '../store/auth'
-import { LanguageSwitch } from './LanguageSwitch'
 
 export function Header() {
   const { t } = useTranslation()
   const { token, clear } = useAuth()
+  const [scrolled, setScrolled] = useState(false)
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 40)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
   return (
-    <header style={{ display: 'flex', alignItems: 'center', padding: '12px 24px', borderBottom: '1px solid #eee' }}>
-      <Link to="/" style={{ marginRight: 24, fontWeight: 700 }}>Claude AI Web</Link>
-      <nav style={{ display: 'flex', gap: 16, flex: 1 }}>
-        <Link to="/">{t('nav.home')}</Link>
-        <Link to="/pricing">{t('nav.pricing')}</Link>
-        {token && <Link to="/dashboard">{t('nav.dashboard')}</Link>}
-      </nav>
-      <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-        <LanguageSwitch />
-        {token ? (
-          <Button onClick={clear}>Logout</Button>
-        ) : (
-          <>
-            <Link to="/login"><Button>{t('nav.login')}</Button></Link>
-            <Link to="/register"><Button type="primary">{t('nav.register')}</Button></Link>
-          </>
-        )}
-      </div>
-    </header>
+    <div className={`nav-wrap${scrolled ? ' nav-scrolled' : ''}`}>
+      <header className="nav-bar">
+        <Link to="/" className="nav-brand">
+          <span className="nav-brand-mark" aria-hidden />
+          {t('nav.brand')}
+        </Link>
+
+        <nav className="nav-links">
+          {token && (
+            <NavLink to="/dashboard" className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
+              {t('nav.dashboard')}
+            </NavLink>
+          )}
+        </nav>
+
+        <div className="nav-actions">
+          {token ? (
+            <button className="nav-btn nav-btn-ghost" onClick={clear}>{t('nav.logout')}</button>
+          ) : (
+            <>
+              <Link to="/login" className="nav-btn nav-btn-ghost">{t('nav.login')}</Link>
+              <Link to="/register" className="nav-btn nav-btn-primary">{t('nav.quote')}</Link>
+            </>
+          )}
+        </div>
+      </header>
+    </div>
   )
 }

@@ -1,6 +1,74 @@
 {
   "nav": { "home": "Home", "pricing": "Pricing", "login": "Login", "register": "Sign up", "dashboard": "Dashboard" },
-  "landing": { "hero": "Your Claude, instant access", "cta": "See Pricing" },
+  "landing": {
+    "banner": "Metered plan is live · Metered / Shared / Dedicated · pay as you go",
+    "heroTag": "3 plans · Metered from ¥398 · Shared from ¥400/mo",
+    "heroLine1": "The refill assistant for",
+    "heroLine2": "Claude Code",
+    "heroSub": "Metered / Shared / Dedicated · 1-month warranty · unlimited account swaps",
+    "heroBadge": "Direct official accounts, not a proxy",
+    "heroPrice": "¥400",
+    "heroPriceUnit": "/mo",
+    "heroPriceTag": "4-seat shared · Recommended",
+    "heroPriceNote": "Includes 1-month warranty · unlimited swaps · 10% off renewal if no swap used",
+    "heroPriceOther": "Other tiers: Dedicated ¥1600 · 2-seat ¥800 · Metered from ¥398 ($420 credit, billed at real cost)",
+    "cta": "Login",
+    "ctaContact": "Contact us",
+
+    "stats": [
+      { "value": "10K+", "label": "Users served" },
+      { "value": "10B+", "label": "Daily tokens" },
+      { "value": "99%", "label": "SLA" },
+      { "value": "<5%", "label": "Ban rate" }
+    ],
+
+    "painKicker": "Why you need it",
+    "painTitle": "Everyday pains for CC Pro/Max users",
+    "pains": [
+      { "title": "Frequent account bans", "desc": "Official risk control keeps tightening; every ban breaks your flow." },
+      { "title": "Manual swaps are costly", "desc": "Login, binding, config migration — often an hour each time." },
+      { "title": "Proxies aren't native", "desc": "Most proxies hand out API keys and can't use Pro/Max quota." },
+      { "title": "¥1600/mo underused", "desc": "Most can't burn a full Max20 monthly quota; a dedicated account isn't worth it." }
+    ],
+
+    "stepsKicker": "How it works",
+    "stepsTitle": "Up and running in 3 steps",
+    "stepsSub": "From install to auto-refill, the whole flow usually takes under 5 minutes.",
+    "steps": [
+      { "no": "01", "title": "Install the client", "desc": "Download the client and follow the prompts to set up." },
+      { "no": "02", "title": "Login & bind", "desc": "Authorize your account in the browser; device registers automatically." },
+      { "no": "03", "title": "Auto refill", "desc": "Leave the rest to us. Use Claude Code as usual — no manual swaps." }
+    ],
+
+    "featuresTitle": "Core features",
+    "features": [
+      { "title": "Smart account scheduling", "desc": "Not a single account run to ban, nor a thrown-together API key.", "tag": "Core scheduling" },
+      { "title": "Shared average quota", "desc": "Per-seat limit = average quota. 4-seat gives each 1/4 Max, 2-seat each 1/2.", "tag": "Shared quota" },
+      { "title": "Ban risk isolation", "desc": "One flagged account in the pool won't drag down the others; scheduling routes around it.", "tag": "Isolation" },
+      { "title": "1-month warranty · unlimited swaps", "desc": "100% coverage for official bans during the plan, auto-swap to backups, no count limit. 10% off renewal if no swap used.", "tag": "Service promise" },
+      { "title": "Transparent usage", "desc": "Calls, swaps and renewals all viewable and exportable in the console.", "tag": "Dashboard" },
+      { "title": "Native CC compatible", "desc": "Works with Claude Code with zero config changes, keeps up with updates.", "tag": "Seamless" }
+    ],
+
+    "pricingTitle": "Metered, Shared, Dedicated — choose what fits",
+    "pricingSub": "Monthly plans bill by subscription quota with 1-month warranty and unlimited swaps; metered bills at real USD API cost and never expires.",
+    "plans": [
+      { "name": "Metered", "badge": "Flexible", "price": "¥398", "unit": "from · no expiry", "feature": "From $420 · billed at real USD API cost", "highlight": false },
+      { "name": "4-seat Shared", "badge": "Recommended", "price": "¥400", "unit": "/mo", "feature": "Per-seat limit 1/4 Max", "highlight": true },
+      { "name": "2-seat Shared", "badge": "Near dedicated", "price": "¥800", "unit": "/mo", "feature": "Per-seat limit 1/2 Max", "highlight": false },
+      { "name": "Dedicated", "badge": "Top guarantee", "price": "¥1600", "unit": "/mo", "feature": "Full Max20 · exclusive", "highlight": false }
+    ],
+    "pricingSharedTitle": "Shared across all plans",
+    "pricingShared": [
+      "Monthly plans bill by subscription quota, not tokens; metered bills at real API cost",
+      "Monthly plans: 1-month warranty, 100% coverage for official bans",
+      "Unlimited swaps within coverage",
+      "Zero swaps this period · 10% off renewal",
+      "Clients on all platforms · direct tickets · invoices available"
+    ],
+    "pricingCta": "Subscribe",
+    "pricingCtaSecondary": "Let's talk"
+  },
   "auth": {
     "email": "Email", "password": "Password", "code": "Code",
     "loginBtn": "Login", "registerBtn": "Sign up", "sendCode": "Send code",

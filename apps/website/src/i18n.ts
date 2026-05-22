@@ -5,8 +5,8 @@ import en from './locales/en.json'
 
 i18n.use(initReactI18next).init({
   resources: { zh: { translation: zh }, en: { translation: en } },
-  lng: localStorage.getItem('lng') ?? (navigator.language.startsWith('zh') ? 'zh' : 'en'),
-  fallbackLng: 'en',
+  lng: 'zh',
+  fallbackLng: 'zh',
   interpolation: { escapeValue: false },
 })
 
