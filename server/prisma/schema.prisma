@@ -1,0 +1,93 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String    @id @default(cuid())
+  email           String    @unique
+  passwordHash    String?
+  level           String    @default("free")
+  membershipUntil DateTime?
+  banned          Boolean   @default(false)
+  createdAt       DateTime  @default(now())
+  orders          Order[]
+  redeemedCards   CardKey[] @relation("RedeemedBy")
+}
+
+model EmailCode {
+  id        String   @id @default(cuid())
+  email     String
+  code      String
+  purpose   String   // 'register' | 'login' | 'reset-password'
+  expiresAt DateTime
+  consumed  Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([email, purpose])
+}
+
+model Product {
+  id           String   @id @default(cuid())
+  code         String   @unique
+  name         String
+  nameEn       String
+  description  String   @db.Text
+  priceCents   Int
+  durationDays Int
+  level        String
+  visible      Boolean  @default(true)
+  sortOrder    Int      @default(0)
+  createdAt    DateTime @default(now())
+  orders       Order[]
+  cardKeys     CardKey[]
+}
+
+model Order {
+  id          String    @id @default(cuid())
+  userId      String
+  productId   String
+  channel     String
+  amountCents Int
+  status      String    // pending | paid | closed | refunded
+  externalRef String?
+  paidAt      DateTime?
+  metadata    Json?
+  createdAt   DateTime  @default(now())
+
+  user    User    @relation(fields: [userId], references: [id])
+  product Product @relation(fields: [productId], references: [id])
+
+  @@index([userId, status])
+  @@index([externalRef])
+}
+
+model CardKeyBatch {
+  id        String    @id @default(cuid())
+  productId String
+  total     Int
+  remark    String?
+  createdAt DateTime  @default(now())
+  cards     CardKey[]
+}
+
+model CardKey {
+  id         String    @id @default(cuid())
+  code       String    @unique
+  batchId    String
+  productId  String
+  status     String    // unused | used | void
+  redeemedBy String?
+  redeemedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  batch       CardKeyBatch @relation(fields: [batchId], references: [id])
+  product     Product      @relation(fields: [productId], references: [id])
+  redeemedByUser User?     @relation("RedeemedBy", fields: [redeemedBy], references: [id])
+
+  @@index([status])
+}
