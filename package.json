@@ -1,0 +1,17 @@
+{
+  "name": "claude-ai-web",
+  "private": true,
+  "version": "0.0.0",
+  "scripts": {
+    "dev:server": "pnpm --filter server start:dev",
+    "dev:website": "pnpm --filter website dev",
+    "dev:admin": "pnpm --filter admin dev",
+    "build:server": "pnpm --filter server build",
+    "build:website": "pnpm --filter website build",
+    "build:admin": "pnpm --filter admin build",
+    "build:all": "pnpm build:server && pnpm build:website && pnpm build:admin",
+    "test:server": "pnpm --filter server test"
+  },
+  "packageManager": "pnpm@10.13.1",
+  "engines": { "node": ">=18" }
+}
