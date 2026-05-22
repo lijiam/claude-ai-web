@@ -6,10 +6,11 @@ import { MailerModule } from './mailer/mailer.module'
 import { AuthModule } from './auth/auth.module'
 import { UserModule } from './user/user.module'
 import { ProductModule } from './product/product.module'
+import { OrderModule } from './order/order.module'
 import { AppController } from './app.controller'
 
 @Module({
-  imports: [ConfigModule.forRoot({ isGlobal: true }), PrismaModule, RedisModule, MailerModule, AuthModule, UserModule, ProductModule],
+  imports: [ConfigModule.forRoot({ isGlobal: true }), PrismaModule, RedisModule, MailerModule, AuthModule, UserModule, ProductModule, OrderModule],
   controllers: [AppController],
 })
 export class AppModule {}
