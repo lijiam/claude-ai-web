@@ -7,6 +7,8 @@ import { AuthModule } from './auth/auth.module'
 import { UserModule } from './user/user.module'
 import { ProductModule } from './product/product.module'
 import { OrderModule } from './order/order.module'
+import { CardKeyModule } from './cardkey/cardkey.module'
+import { PaymentModule } from './payment/payment.module'
 import { MembershipModule } from './membership/membership.module'
 import { AppController } from './app.controller'
 
@@ -20,6 +22,8 @@ import { AppController } from './app.controller'
     UserModule,
     ProductModule,
     OrderModule,
+    CardKeyModule,
+    PaymentModule,
     MembershipModule,
   ],
   controllers: [AppController],
