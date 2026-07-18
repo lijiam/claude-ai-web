@@ -1,6 +1,6 @@
 import { INestApplication } from '@nestjs/common'
 import request from 'supertest'
-import { bootTestApp } from './helpers'
+import { bootTestApp, registerTestUser } from './helpers'
 
 describe('orders', () => {
   let app: INestApplication
@@ -9,9 +9,7 @@ describe('orders', () => {
   let productId: string
   beforeAll(async () => {
     ({ app, prisma } = await bootTestApp())
-    const reg = await request(app.getHttpServer())
-      .post('/api/auth/register').send({ email: 'o@o.com', password: 'p4ssw0rd!' })
-    token = reg.body.accessToken
+    ;({ accessToken: token } = await registerTestUser(app, prisma, 'o@o.com'))
     const p = await prisma.product.create({
       data: { code: 'M', name: 'OM', nameEn: 'OM', description: 'd', priceCents: 3900, durationDays: 30, level: 'pro', sortOrder: 1 },
     })

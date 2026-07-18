@@ -9,15 +9,32 @@ datasource db {
 }
 
 model User {
-  id              String    @id @default(cuid())
-  email           String    @unique
+  id              String     @id @default(cuid())
+  email           String     @unique
   passwordHash    String?
-  level           String    @default("free")
+  level           String     @default("free")
   membershipUntil DateTime?
-  banned          Boolean   @default(false)
-  createdAt       DateTime  @default(now())
+  banned          Boolean    @default(false)
+  createdAt       DateTime   @default(now())
   orders          Order[]
-  redeemedCards   CardKey[] @relation("RedeemedBy")
+  redeemedCards   CardKey[]  @relation("RedeemedBy")
+  feedbacks       Feedback[]
+}
+
+model Feedback {
+  id        String    @id @default(cuid())
+  userId    String
+  content   String    @db.Text
+  contact   String?
+  status    String    @default("open") // open | resolved
+  reply     String?   @db.Text
+  repliedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([status])
+  @@index([userId])
 }
 
 model EmailCode {

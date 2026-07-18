@@ -3,16 +3,42 @@ import { PrismaClient } from '@prisma/client'
 
 const prisma = new PrismaClient()
 
+// 订阅方案 v2（设计文档 §15 D2）：仅月卡两档
+const items = [
+  {
+    code: 'max5x',
+    name: '月卡 · Max 5x',
+    nameEn: 'Monthly · Max 5x',
+    description: 'Claude Max 5x 订阅额度 · 封号按剩余天数退款（扣 10% 手续费）',
+    priceCents: 80000,
+    durationDays: 30,
+    level: 'max5x',
+    sortOrder: 1,
+  },
+  {
+    code: 'max20x',
+    name: '月卡 · Max 20x',
+    nameEn: 'Monthly · Max 20x',
+    description: 'Claude Max 20x 订阅额度 · 封号按剩余天数退款（扣 10% 手续费）',
+    priceCents: 160000,
+    durationDays: 30,
+    level: 'max20x',
+    sortOrder: 2,
+  },
+]
+
+// 已废弃的旧演示套餐：不删（可能被订单/卡密外键引用），仅下架
+const legacyCodes = ['monthly', 'quarterly', 'yearly']
+
 async function main() {
-  const items = [
-    { code: 'monthly',   name: '月卡', nameEn: 'Monthly Pass',   description: '30 天会员',   priceCents: 3900,  durationDays: 30,  level: 'pro', sortOrder: 1 },
-    { code: 'quarterly', name: '季卡', nameEn: 'Quarterly Pass', description: '90 天会员',   priceCents: 9900,  durationDays: 90,  level: 'pro', sortOrder: 2 },
-    { code: 'yearly',    name: '年卡', nameEn: 'Yearly Pass',    description: '365 天会员',  priceCents: 29900, durationDays: 365, level: 'pro', sortOrder: 3 },
-  ]
   for (const it of items) {
     await prisma.product.upsert({ where: { code: it.code }, update: it, create: it })
   }
-  console.log('seeded products')
+  const hidden = await prisma.product.updateMany({
+    where: { code: { in: legacyCodes } },
+    data: { visible: false },
+  })
+  console.log(`seeded ${items.length} products, hid ${hidden.count} legacy products`)
 }
 
 main().finally(() => prisma.$disconnect())

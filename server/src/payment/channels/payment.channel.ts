@@ -10,6 +10,8 @@ export interface ChargeResult {
   status: 'paid' | 'pending' | 'failed'
   externalRef?: string
   durationDaysGranted?: number
+  /** 所购套餐的会员档位（Product.level），markPaid 后写入 User.level */
+  levelGranted?: string
   message?: string
 }
 

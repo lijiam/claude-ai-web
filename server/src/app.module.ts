@@ -10,6 +10,8 @@ import { OrderModule } from './order/order.module'
 import { CardKeyModule } from './cardkey/cardkey.module'
 import { PaymentModule } from './payment/payment.module'
 import { MembershipModule } from './membership/membership.module'
+import { FeedbackModule } from './feedback/feedback.module'
+import { AdminModule } from './admin/admin.module'
 import { AppController } from './app.controller'
 
 @Module({
@@ -25,6 +27,8 @@ import { AppController } from './app.controller'
     CardKeyModule,
     PaymentModule,
     MembershipModule,
+    FeedbackModule,
+    AdminModule,
   ],
   controllers: [AppController],
 })

@@ -35,7 +35,7 @@ export class PaymentService {
 
     const paidOrder = await this.orders.markPaid(order.id, result.externalRef ?? '')
     if (result.durationDaysGranted) {
-      await this.membership.extend(userId, result.durationDaysGranted)
+      await this.membership.extend(userId, result.durationDaysGranted, result.levelGranted)
     }
     return paidOrder
   }
