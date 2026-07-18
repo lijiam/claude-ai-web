@@ -1,6 +1,6 @@
 # Claude AI Web —— 设计文档
 
-> 状态：初稿，待用户 review
+> 状态：实施中；最新决策见 §15 决策记录（2026-07-16 订阅方案 v2 + admin 数据模块）
 > 日期：2026-05-22
 > 范围：官网 + 用户系统 + 订单 + 后台 + 进阶模块（不含 Claude 镜像服务本身）
 
@@ -14,6 +14,8 @@
 
 - 营销官网（Landing / Pricing / FAQ / Docs / Contact），中英双语
 - 用户注册登录、个人中心、会员有效期管理
+- 订阅方案（2026-07-16 v2，见 §15 D2）：**仅月卡两档** —— Max 5x ¥800/月、Max 20x ¥1600/月
+- 封号保障（§15 D3）：按剩余天数退款，扣 10% 手续费（后台记账动作，无自动打款）
 - 多通道收款：卡密 / 个人收款码 / 支付宝商户版 / 微信商户版 / Stripe / USDT
 - 订单后台、对账、退款、补发
 - 卡密批次生成、发放、使用追踪
@@ -37,12 +39,14 @@
 | 层 | 选型 |
 |---|---|
 | 后端 | NestJS 10 + Prisma 5 + MySQL 8 + ioredis |
-| 前端 | React 18 + TypeScript + Vite + Antd 5 + axios + echarts |
+| 前端 | React 18 + TypeScript + Vite + **Tailwind CSS v4 + shadcn 风格自有组件（Radix 原语）** + axios + echarts |
 | 动画 | [react-bits](https://github.com/DavidHDev/react-bits) |
 | 国际化 | react-i18next（中文 / 英文） |
 | UI 设计 | 走 `ui-ux-pro-max` + `frontend-design` skill，仅以 reclaude.ai 为竞品参考，**视觉全原创** |
 | 邮件 | Resend（推荐）/ 阿里云邮件推送（国内备用），抽象 `MailerService` 切换 |
 | 部署 | 本地 build + rsync + PM2，沿用 `deploy` skill 约定 |
+
+> **决策记录（2026-07-16）**：组件库由 Antd 5 改为 Tailwind CSS v4 + shadcn 风格自有组件（Radix 原语 + cva + lucide-react + sonner）。原因：用户显式要求"不用 antd，用目前最主流的 UI 组件"。website 与 admin 统一使用同一套；图表约定仍为 echarts。详见 `2026-07-16-ui-revamp-tailwind-shadcn-design.md`。
 
 ---
 
@@ -85,15 +89,16 @@ URL 路由（同一子域 `<TBD>.pluscodex.com`）：
 
 | 模块 | 职责 | 关键接口 |
 |---|---|---|
-| `auth` | 邮箱+密码 / 邮箱验证码登录 / JWT 签发与刷新 | `POST /auth/register` `POST /auth/login` `POST /auth/email-code` `POST /auth/refresh` |
-| `user` | 用户档案、修改密码、绑定邮箱 | `GET/PATCH /me` `POST /me/password` |
+| `auth` | 邮箱+密码 / 邮箱验证码登录 / JWT 签发与刷新；注册需验证码（§15 D7） | `POST /auth/register`（含 code） `POST /auth/login` `POST /auth/email-code` `POST /auth/refresh` |
+| `user` | 用户档案、修改密码、绑定邮箱 | `GET/PATCH /me` `POST /me/password` `GET /admin/users` `PATCH /admin/users/:id/ban` |
 | `membership` | 会员等级 + 到期日 + 对镜像站校验接口 | `GET /me/membership` `GET /api/membership/verify` |
 | `product` | 套餐 CRUD（admin） + 套餐列表（public） | `GET /products` `POST/PATCH/DELETE /admin/products` |
-| `order` | 订单状态机；创建/查询/取消 | `POST /orders` `GET /orders` `POST /orders/:id/cancel` |
+| `order` | 订单状态机；创建/查询/取消 | `POST /orders` `GET /orders` `POST /orders/:id/cancel` `GET /admin/orders` `POST /admin/orders/:id/mark-paid` `POST /admin/orders/:id/refund`（按 §15 D3 计算） |
 | `payment` | 通道适配层；统一发起 + webhook 路由 | `POST /orders/:id/pay` `POST /webhook/:channel` |
 | `cardkey` | 卡密生成（批次）/ 兑换 / 作废 / 使用追踪 | `POST /cardkey/redeem` `POST /admin/cardkey/batches` |
 | `referral` | 邀请码、佣金记录、提现 | `GET /me/referral` `POST /me/withdraw` `POST /admin/withdraw/:id/approve` |
-| `ticket` | 工单（用户开单/留言；后台回复） | `POST /tickets` `POST /tickets/:id/replies` |
+| `feedback` | 问题反馈（工单精简版，§15 D9）：用户提交 + 后台单条回复 | `POST /feedback` `GET /me/feedback` `GET /admin/feedback` `POST /admin/feedback/:id/reply` |
+| `ticket` | 工单（用户开单/留言；后台回复）——D9 落地后的多回合增强 | `POST /tickets` `POST /tickets/:id/replies` |
 | `announcement` | 公告 + 全站弹窗 | `GET /announcements` `POST /admin/announcements` |
 | `coupon` | 优惠券：发放、领取、核销 | `POST /coupons/:code/claim` `POST /orders（结算时校验）` |
 | `stats` | 看板数据汇总 | `GET /admin/stats/overview` `GET /admin/stats/series` |
@@ -307,6 +312,17 @@ model Coupon {
   enabled      Boolean  @default(true)
 }
 
+model Feedback {
+  id        String    @id @default(cuid())
+  userId    String
+  content   String    @db.Text
+  contact   String?
+  status    String    @default("open")   // 'open' | 'resolved'
+  reply     String?   @db.Text
+  repliedAt DateTime?
+  createdAt DateTime  @default(now())
+}
+
 model EmailCode {
   id        String   @id @default(cuid())
   email     String
@@ -341,7 +357,8 @@ model EmailCode {
 - `/dashboard/orders` 订单列表
 - `/dashboard/cards` 兑换码
 - `/dashboard/referral` 邀请与佣金（可生成邀请链接、提现）
-- `/dashboard/tickets` 工单
+- `/feedback` 问题反馈（提交 + 查看回复）✅（§15 D9）
+- `/dashboard/tickets` 工单（多回合，后续）
 - `/dashboard/profile` 账号设置
 
 结算流：
@@ -350,11 +367,13 @@ model EmailCode {
 
 ### admin（中文）
 
-- 仪表盘（看板）
-- 用户管理
-- 订单管理（含人工标记已付款、退款、补发）
-- 卡密管理（批次生成、CSV 导出、作废、查询使用）
-- 套餐管理
+- 仪表盘（看板）✅ 统计卡 + echarts 近 30 天趋势（§15 D10）
+- 用户管理 ✅（查询 / 封禁）
+- 订单管理（含人工标记已付款、退款、补发）✅（标记已付款 / 按日退款）
+- 卡密管理（批次生成、CSV 导出、作废、查询使用）✅
+- 套餐管理 ✅（CRUD / 上下架，admin 可调整套餐配置）
+- 问题反馈 ✅（列表 / 回复，§15 D9）
+- 系统设置 ✅（账号信息 + 修改密码，§15 D10；支付通道密钥等配置后续）
 - 优惠券管理
 - 公告管理
 - 工单管理
@@ -380,7 +399,7 @@ model EmailCode {
 ## 11. 暂时占位（待用户后续提供）
 
 - 品牌名 / 域名 / Logo / 主色
-- 套餐内容（先 mock 三档：月卡 / 季卡 / 年卡）
+- ~~套餐内容（先 mock 三档：月卡 / 季卡 / 年卡）~~ → 已定（§15 D2）：月卡两档 Max 5x ¥800 / Max 20x ¥1600
 - Stripe 公钥/私钥、Webhook secret
 - 易支付 / PayJS 商户号、签名密钥
 - USDT 收款地址（TRC20）
@@ -418,3 +437,20 @@ model EmailCode {
 - 用户 review 本 spec
 - 通过后进入 `writing-plans` skill，输出按阶段拆分的 implementation plan
 - implementation plan 至少分阶段：脚手架 → auth/user → product/order/payment 基础三通道 → 后台 → 进阶模块（referral/ticket/coupon/announcement/stats）→ Stripe/USDT 国际化通道 → 部署上线
+
+---
+
+## 15. 决策记录
+
+| # | 日期 | 决策点 | 结论 | 落点 |
+|---|---|---|---|---|
+| D1 | 2026-07-16 | 前端组件库 | 弃 Antd，改 Tailwind v4 + shadcn 风格自有组件（用户显式决策） | §2 技术栈；`2026-07-16-ui-revamp-tailwind-shadcn-design.md` |
+| D2 | 2026-07-16 | 订阅方案 v2 | **仅月卡两档**：Max 5x ¥800/月（level=`max5x`）、Max 20x ¥1600/月（level=`max20x`）；废弃"按量/拼车/独享"与"月卡/季卡/年卡"三档 mock，旧套餐置 `visible=false` 不删除（保外键） | §1；seed 脚本；官网文案 |
+| D3 | 2026-07-16 | 封号保障 | 按剩余天数退款、扣 10% 手续费：`退款 = floor(订单金额 × 剩余天数 / 套餐天数 × 0.9)`；剩余天数 = max(0, 套餐天数 − ceil((now − paidAt)/天))；退款是后台记账（Order.status→refunded，明细存 Order.metadata.refund），不做自动打款；替代旧"质保一月/无限换号/续费立减 10%"承诺 | §1；OrderService/admin 接口；官网文案 |
+| D4 | 2026-07-16 | 会员档位语义 | `User.level` = 所购套餐 `Product.level`（max5x/max20x），支付成功时随 `membershipUntil` 一并写入；`GET /api/membership/verify` **响应形状不变**，镜像站用 `level` 字段区分档位 | membership.extend；§7 |
+| D5 | 2026-07-16 | admin 鉴权 | 环境变量 `ADMIN_EMAILS`（逗号分隔白名单）+ `AdminGuard`（JWT email ∈ 白名单）；正式 RBAC 留待后续 | server/common；`.env.example` |
+| D6 | 2026-07-16 | admin 数据模块 | 补齐五模块：仪表盘统计（overview）、用户（查询/封禁）、订单（人工标记已付款/按 D3 退款）、卡密（批次生成/导出/作废）、套餐（CRUD/上下架，被引用的套餐禁删改用隐藏）；系统设置仍占位 | server `admin/*` 接口；apps/admin 各页面 |
+| D7 | 2026-07-16 | 注册安全 | 注册必须携带邮箱验证码（purpose=register，10 分钟有效，同邮箱 60s 发送冷却）；密码策略：≥8 位且字母/数字/符号至少各一，注册页二次确认；策略同样约束改密码 | auth 模块；website 注册页 |
+| D8 | 2026-07-16 | 邮件发件人 | `MAIL_FROM = "Claude AI Web <service@fullapikey.com>"`；dev 用 console provider，生产切 `MAILER_PROVIDER=resend` 并配置 `RESEND_API_KEY`（fullapikey.com 域名需在 Resend 完成验证） | mailer；`.env*` |
+| D9 | 2026-07-16 | 问题反馈（工单精简版） | 新增 Feedback 模型（单条回复制：content/contact/status/reply），用户端 `/feedback` 提交与查看，admin 列表+回复（回复即 resolved）；完整多回合工单（§4 ticket）留作后续增强。**2026-07-17 补充：admin 回复时同步邮件通知用户**（模板含原反馈引用 + 回复内容 + 查看链接，链接基于 `APP_BASE_URL`；发信为 best-effort，失败只记日志不阻断回复落库） | prisma schema；feedback 模块；两端页面；mailer templates |
+| D10 | 2026-07-16 | admin 仪表盘图表 + 系统设置 | 仪表盘接 echarts 近 30 天 GMV/订单/新用户趋势（`GET /admin/stats/series`）；系统设置 = 当前账号信息 + 修改密码（`POST /me/password`，遵循 D7 策略） | admin 仪表盘/系统设置页；stats/user 接口 |
