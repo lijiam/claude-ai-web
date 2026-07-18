@@ -129,7 +129,7 @@ export function Landing() {
       <section className="lp-section lp-pricing">
         <h2 className="lp-section-title lp-section-title-lg lp-center">{t('landing.pricingTitle')}</h2>
         <p className="lp-section-sub lp-center">{t('landing.pricingSub')}</p>
-        <div className="lp-grid lp-grid-4">
+        <div className="lp-grid lp-grid-2">
           {plans.map((p, i) => (
             <FadeContent blur duration={600} delay={i * 90} initialOpacity={0} key={p.name}>
               <SpotlightCard

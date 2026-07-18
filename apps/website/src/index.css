@@ -1,8 +1,74 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/bricolage-grotesque';
+
+/* ===== Design tokens (dark-only brand theme) ===== */
+:root {
+  --background: #0a0a14;
+  --foreground: #e6e6ee;
+  --card: #14141f;
+  --card-foreground: #e6e6ee;
+  --popover: #161622;
+  --popover-foreground: #e6e6ee;
+  --primary: #ff94b4;
+  --primary-foreground: #23070f;
+  --secondary: #171724;
+  --secondary-foreground: #cfcfdb;
+  --muted: #191926;
+  --muted-foreground: #9a9aac;
+  --accent: #202032;
+  --accent-foreground: #ffffff;
+  --destructive: #ff5566;
+  --border: rgba(255, 255, 255, 0.08);
+  --input: rgba(255, 255, 255, 0.14);
+  --ring: #ff94b4;
+  --radius: 0.75rem;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@theme {
+  --color-brand-pink: #ff94b4;
+  --color-brand-red: #ff3232;
+  --color-brand-blue: #3a29ff;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', Roboto, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', -apple-system, BlinkMacSystemFont,
+    'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+}
+
 body {
   margin: 0;
-  background: #0a0a14;
-  color: #e6e6ee;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: rgba(255, 148, 180, 0.3);
 }
 
 /* ===== Top navigation (sticky shrink-to-pill) ===== */
@@ -59,7 +125,7 @@ body {
   width: 22px;
   height: 22px;
   border-radius: 6px;
-  background: linear-gradient(135deg, #FF94B4, #3A29FF);
+  background: linear-gradient(135deg, #ff94b4, #3a29ff);
   box-shadow: 0 4px 16px rgba(255, 148, 180, 0.4);
 }
 
@@ -107,7 +173,7 @@ body {
 }
 .nav-btn-ghost:hover { border-color: rgba(255, 255, 255, 0.5); }
 .nav-btn-primary {
-  background: linear-gradient(135deg, #FF94B4, #FF3232);
+  background: linear-gradient(135deg, #ff94b4, #ff3232);
   color: #fff;
 }
 .nav-btn-primary:hover { filter: brightness(1.08); }
@@ -120,7 +186,7 @@ body {
 
 /* ===== Landing page ===== */
 .lp {
-  --lp-accent: #FF94B4;
+  --lp-accent: #ff94b4;
   --lp-card: #14141f;
   --lp-card-border: rgba(255, 255, 255, 0.08);
   --lp-muted: #9a9aac;
@@ -128,7 +194,7 @@ body {
 
 /* Banner */
 .lp-banner {
-  background: linear-gradient(90deg, #FF6a3d, #FF3232);
+  background: linear-gradient(90deg, #ff6a3d, #ff3232);
   color: #fff;
   text-align: center;
   font-size: 14px;
@@ -306,6 +372,12 @@ body {
   align-items: stretch;
   grid-auto-rows: 1fr;
 }
+.lp-grid-2 {
+  grid-template-columns: repeat(2, 1fr);
+  max-width: 760px;
+  margin-left: auto;
+  margin-right: auto;
+}
 .lp-grid-3 { grid-template-columns: repeat(3, 1fr); }
 .lp-grid-4 { grid-template-columns: repeat(4, 1fr); }
 /* FadeContent renders a wrapper div as the direct grid child.
@@ -368,7 +440,7 @@ body {
   display: inline-block;
 }
 
-/* Pricing */
+/* Pricing (landing section) */
 .lp-plan-card {
   height: 100%;
   display: flex;
@@ -473,66 +545,12 @@ body {
   .lp-hero-accent { font-size: 44px; }
 }
 @media (max-width: 560px) {
+  .lp-grid-2,
   .lp-grid-3,
   .lp-grid-4 { grid-template-columns: 1fr; }
 }
 
-/* Pricing */
-.pricing-page {
-  max-width: 1100px;
-  margin: 48px auto;
-  padding: 0 24px;
-}
-.pricing-title {
-  font-size: 40px;
-  font-weight: 800;
-  margin-bottom: 32px;
-  display: inline-flex;
-}
-.pricing-grid {
-  margin-top: 8px;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
-}
-.pricing-card {
-  color: #e6e6ee;
-  min-height: 320px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  height: 100%;
-}
-.pricing-tags {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.pricing-tag {
-  display: inline-block;
-  font-size: 12px;
-  border-radius: 6px;
-  padding: 3px 10px;
-  border: 1px solid transparent;
-}
-.pricing-tag-purple {
-  color: #b8a6ff;
-  background: rgba(58, 41, 255, 0.16);
-  border-color: rgba(58, 41, 255, 0.4);
-}
-.pricing-tag-magenta {
-  color: #ffb3cd;
-  background: rgba(255, 148, 180, 0.14);
-  border-color: rgba(255, 148, 180, 0.4);
-}
-@media (max-width: 900px) {
-  .pricing-grid { grid-template-columns: repeat(2, 1fr); }
-}
-@media (max-width: 560px) {
-  .pricing-grid { grid-template-columns: 1fr; }
-}
-
-/* ===== PillButton (react-bits style) ===== */
+/* ===== PillButton (react-bits style, used on landing) ===== */
 .pill-btn {
   display: inline-flex;
   align-items: center;
@@ -551,7 +569,7 @@ body {
 .pill-btn:active { transform: translateY(1px); }
 .pill-btn-block { width: 100%; }
 .pill-btn-primary {
-  background: linear-gradient(135deg, #FF94B4, #FF3232);
+  background: linear-gradient(135deg, #ff94b4, #ff3232);
   color: #fff;
 }
 .pill-btn-primary:hover { filter: brightness(1.08); }
@@ -561,21 +579,3 @@ body {
   border-color: rgba(255, 255, 255, 0.25);
 }
 .pill-btn-ghost:hover { border-color: rgba(255, 255, 255, 0.55); }
-.pricing-card-title {
-  font-size: 24px;
-  margin: 0;
-  color: #fff;
-}
-.pricing-card-desc {
-  color: #b6b6c6;
-  margin: 0;
-}
-.pricing-card-price {
-  font-size: 36px;
-  font-weight: 800;
-  margin: 8px 0 16px;
-  background: linear-gradient(90deg, #FF94B4, #3A29FF);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}

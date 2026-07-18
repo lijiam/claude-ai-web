@@ -3,11 +3,19 @@ import { initReactI18next } from 'react-i18next'
 import zh from './locales/zh.json'
 import en from './locales/en.json'
 
+const stored = localStorage.getItem('lang')
+const initial = stored === 'en' || stored === 'zh' ? stored : 'zh'
+
 i18n.use(initReactI18next).init({
   resources: { zh: { translation: zh }, en: { translation: en } },
-  lng: 'zh',
+  lng: initial,
   fallbackLng: 'zh',
   interpolation: { escapeValue: false },
+})
+
+i18n.on('languageChanged', (lng) => {
+  localStorage.setItem('lang', lng)
+  document.documentElement.lang = lng === 'zh' ? 'zh' : 'en'
 })
 
 export default i18n
